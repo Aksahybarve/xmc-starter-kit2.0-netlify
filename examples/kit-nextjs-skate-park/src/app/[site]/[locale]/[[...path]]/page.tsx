@@ -15,10 +15,10 @@ import { getBaseUrl } from "src/lib/utils";
 
 // Time-based ISR: Next regenerates cached pages in the background after this
 // many seconds. Drafts (editor mode) bypass the cache entirely via draftMode().
-// Override the default 1 hour interval via SITECORE_REVALIDATE_SECONDS in .env.local.
-export const revalidate = parseInt(
-  process.env.SITECORE_REVALIDATE_SECONDS ?? "30",
-);
+// Note: Next.js requires this export to be a static literal (it is analyzed at
+// build time), so it cannot be derived from process.env. Change the literal
+// below to adjust the interval.
+export const revalidate = 30;
 
 type PageProps = {
   params: Promise<{
