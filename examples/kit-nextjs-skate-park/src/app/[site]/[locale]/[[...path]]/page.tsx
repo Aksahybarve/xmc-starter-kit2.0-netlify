@@ -13,6 +13,13 @@ import { NextIntlClientProvider } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { getBaseUrl } from "src/lib/utils";
 
+// Time-based ISR: Next regenerates cached pages in the background after this
+// many seconds. Drafts (editor mode) bypass the cache entirely via draftMode().
+// Override the default 1 hour interval via SITECORE_REVALIDATE_SECONDS in .env.local.
+export const revalidate = parseInt(
+  process.env.SITECORE_REVALIDATE_SECONDS ?? "30",
+);
+
 type PageProps = {
   params: Promise<{
     site: string;
@@ -89,7 +96,7 @@ export const generateStaticParams = async () => {
 // Metadata fields for the page.
 export const generateMetadata = async ({ params }: PageProps) => {
   const baseUrl = getBaseUrl();
-  
+
   const { path, site, locale } = await params;
 
   // Canonical URL: base URL + content path only (no site/locale segments)
