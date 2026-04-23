@@ -2,6 +2,25 @@
 
 import { useEffect, useId } from "react";
 
+type HubSpotFormCreateOptions = {
+  region: string;
+  portalId: string;
+  formId: string;
+  target: string;
+  onFormSubmit?: (form: unknown) => void;
+  onFormSubmitted?: (form: unknown) => void;
+};
+
+declare global {
+  interface Window {
+    hbspt?: {
+      forms?: {
+        create: (options: HubSpotFormCreateOptions) => void;
+      };
+    };
+  }
+}
+
 /** Must match your HubSpot portal (Marketing → Forms → embed). */
 const HUBSPOT_REGION = "na1";
 const HUBSPOT_PORTAL_ID =
