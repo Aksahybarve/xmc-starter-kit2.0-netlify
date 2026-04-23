@@ -1,6 +1,7 @@
-import React, { JSX } from 'react';
-import { Link, LinkField, Text, TextField } from '@sitecore-content-sdk/nextjs';
-import { ComponentProps } from 'lib/component-props';
+import React, { JSX } from "react";
+import { Link, LinkField, Text, TextField } from "@sitecore-content-sdk/nextjs";
+import { ComponentProps } from "lib/component-props";
+import { HubSpotForm } from "./HubSpotForm";
 
 interface Item {
   url: {
@@ -32,7 +33,11 @@ interface ComponentContentProps {
   children: React.ReactNode;
 }
 
-const ComponentContent = ({ id, styles = '', children }: ComponentContentProps): JSX.Element => (
+const ComponentContent = ({
+  id,
+  styles = "",
+  children,
+}: ComponentContentProps): JSX.Element => (
   <div className={`component title ${styles.trim()}`} id={id}>
     <div className="component-content">
       <div className="field-title">{children}</div>
@@ -44,7 +49,8 @@ export const Default = ({ params, fields, page }: TitleProps): JSX.Element => {
   const { styles, RenderingIdentifier: id } = params;
   const datasource = fields?.data?.datasource || fields?.data?.contextItem;
   const datasourceField: TextField = datasource?.field?.jsonValue as TextField;
-  const contextField: TextField = page?.layout?.sitecore?.route?.fields?.Title as TextField;
+  const contextField: TextField = page?.layout?.sitecore?.route?.fields
+    ?.Title as TextField;
   const titleField: TextField = datasourceField || contextField;
 
   const link: LinkField = {
@@ -56,15 +62,24 @@ export const Default = ({ params, fields, page }: TitleProps): JSX.Element => {
     },
   };
 
+  const hasLink = Boolean(link?.value?.href);
+  const hasText = Boolean(titleField?.value);
+  const instanceKey = id ?? "title-default";
+
   return (
-    <ComponentContent styles={styles} id={id}>
-      {page?.mode?.isEditing ? (
-        <Text field={titleField} />
-      ) : (
+    <ComponentContent id={id} styles={styles}>
+      {hasLink ? (
         <Link field={link}>
-          <Text field={titleField} />
+          {hasText && titleField ? (
+            <Text field={titleField} />
+          ) : (
+            <span>{link.value.title ?? link.value.href}</span>
+          )}
         </Link>
-      )}
+      ) : hasText && titleField ? (
+        <Text field={titleField} />
+      ) : null}
+      <HubSpotForm instanceKey={instanceKey} />
     </ComponentContent>
   );
 };
